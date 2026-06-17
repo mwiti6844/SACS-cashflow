@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local data & generated artifacts
+*.db
+generated_pdfs/
+_pdf_preview/
+
+# Secrets / environment
+.env
+.env.*
+
+# OS / editor cruft
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Internal planning, source material & notes (not part of the shipped app)
+docs/
+reference/
+CLAUDE.md
+AGENTS.md
+PROJECT_LEARNING_CHECKLIST.md

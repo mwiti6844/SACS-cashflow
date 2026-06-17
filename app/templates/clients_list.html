@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Clients — SACS Portal{% endblock %}
+{% block content %}
+<div class="row-actions" style="justify-content: space-between;">
+  <h1>Clients</h1>
+  <a class="button primary" href="/clients/new">Add client</a>
+</div>
+
+{% if rows %}
+<table>
+  <thead>
+    <tr><th>Household</th><th>Clients</th><th>Last report</th></tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td><a href="/clients/{{ row.client.id }}">{{ row.client.household_name }}</a></td>
+      <td>
+        {{ row.client.client1_name }}{% if row.client.client2_name %} &amp; {{ row.client.client2_name }}{% endif %}
+      </td>
+      <td>{% if row.last_report_date %}{{ row.last_report_date.isoformat() }}{% else %}<span class="muted">—</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No clients yet. Add the first one to get started.</p>
+{% endif %}
+{% endblock %}

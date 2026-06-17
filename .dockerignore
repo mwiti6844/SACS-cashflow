@@ -1,0 +1,25 @@
+# Build context exclusions — keep the image lean and free of local/internal files.
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.DS_Store
+
+# Local data & generated artifacts
+*.db
+generated_pdfs
+_pdf_preview
+
+# Secrets
+.env
+.env.*
+
+# Internal planning, source material & notes
+docs
+reference
+CLAUDE.md
+AGENTS.md
+PROJECT_LEARNING_CHECKLIST.md

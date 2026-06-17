@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — SACS Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ title }}</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form action="{{ action }}" method="post">
+    <label>Household name
+      <input type="text" name="household_name" value="{{ values.household_name }}" required>
+    </label>
+
+    <h2>Client 1</h2>
+    <label>Name
+      <input type="text" name="client1_name" value="{{ values.client1_name }}" required>
+    </label>
+    <label>Date of birth
+      <input type="date" name="client1_dob" value="{{ values.client1_dob }}">
+    </label>
+    <label>SSN (last 4)
+      <input type="text" name="client1_ssn_last4" value="{{ values.client1_ssn_last4 }}"
+             inputmode="numeric" maxlength="4" pattern="\d{4}">
+    </label>
+    <label>Monthly salary ($)
+      <input type="text" name="client1_salary" value="{{ values.client1_salary }}"
+             inputmode="decimal" required>
+    </label>
+
+    <h2>Client 2 <span class="muted">(optional)</span></h2>
+    <label>Name
+      <input type="text" name="client2_name" value="{{ values.client2_name }}">
+    </label>
+    <label>Date of birth
+      <input type="date" name="client2_dob" value="{{ values.client2_dob }}">
+    </label>
+    <label>SSN (last 4)
+      <input type="text" name="client2_ssn_last4" value="{{ values.client2_ssn_last4 }}"
+             inputmode="numeric" maxlength="4" pattern="\d{4}">
+    </label>
+    <label>Monthly salary ($) <span class="muted">— leave blank if single client</span>
+      <input type="text" name="client2_salary" value="{{ values.client2_salary }}"
+             inputmode="decimal">
+    </label>
+
+    <h2>Financials</h2>
+    <label>Monthly expense budget ($)
+      <input type="text" name="expense_budget" value="{{ values.expense_budget }}"
+             inputmode="decimal" required>
+    </label>
+    <label>Insurance deductible total ($)
+      <input type="text" name="insurance_deductible_total"
+             value="{{ values.insurance_deductible_total }}" inputmode="decimal">
+    </label>
+
+    <div class="row-actions">
+      <button type="submit" class="primary">Save</button>
+      <a class="button secondary" href="/clients">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

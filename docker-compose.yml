@@ -1,0 +1,25 @@
+# Local/container run for the SACS portal.
+#   docker compose up --build
+# The app is served on http://localhost:8000. The SQLite DB and generated PDFs
+# live on a named volume (sacs-data) so they survive container restarts.
+#
+# Secrets fall back to dev defaults so a bare `up` works; override them by
+# exporting real values (or putting them in a .env file next to this file)
+# before deploying anywhere real.
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:-dev-only-insecure-secret-change-me}
+      DATABASE_URL: sqlite:////data/app.db
+      PDF_DIR: /data/generated_pdfs
+      SEED_PW_ANDREW: ${SEED_PW_ANDREW:-changeme-andrew}
+      SEED_PW_REBECCA: ${SEED_PW_REBECCA:-changeme-rebecca}
+      SEED_PW_MARYANN: ${SEED_PW_MARYANN:-changeme-maryann}
+    volumes:
+      - sacs-data:/data
+
+volumes:
+  sacs-data:

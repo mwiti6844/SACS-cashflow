@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  /* SACS report — modeled on the firm's real Canva template (SACS-Example).
+     Top priority (backend.md): nothing shifts position regardless of digit count.
+     Every circle and figure sits in an absolutely-positioned, fixed-size box and is
+     centered; long strings drop a font-size tier (size_tier) rather than pushing
+     layout or truncating. Arrows are inline SVG so they can be hollow outlines. */
+  @page { size: Letter; margin: 0; }
+
+  :root {
+    --green: #3aa657;        --green-fig: #2e7d32;
+    --red: #e0463c;          --red-fig: #c0271d;   --red-out: #e88a84;
+    --blue: #4f7fc4;         --blue-fig: #1f4e8c;  --blue-out: #7aa4d8;
+    --fica: #9cc0e6;         --fica-fig: #2f5b86;
+    --invest: #15315a;       --invest-fig: #15315a;
+    --ink: #1a1a1a;          --muted: #5c6470;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Helvetica, Arial, sans-serif; color: var(--ink); }
+
+  .page { position: relative; width: 8.5in; height: 11in; overflow: hidden;
+    page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+
+  /* Title block */
+  .dollar { position: absolute; top: 0.4in; left: 0.55in; font-size: 30pt;
+    font-weight: 800; color: var(--green-fig); }
+  .titles { position: absolute; top: 0.45in; left: 0; right: 0; text-align: center; }
+  .titles .t1 { font-size: 18pt; font-weight: 700; color: var(--ink); }
+  .titles .t2 { font-size: 13pt; font-weight: 600; color: var(--muted); margin-top: 4px; }
+
+  /* Circles. Fixed size + centered content => digit count never moves anything. */
+  .circle { position: absolute; border-radius: 50%; color: #fff; text-align: center;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .circle .c-label { font-size: 13pt; font-weight: 700; line-height: 1.15;
+    letter-spacing: .02em; margin-bottom: .12in; padding: 0 .2in; }
+  /* Contained pill that hugs its content — must not span the circle width. */
+  .amount-box { display: inline-block; background: #fff; border-radius: 8px;
+    padding: .05in .16in; box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
+  .figure { font-weight: 700; line-height: 1.05; white-space: nowrap; }
+  .size-lg { font-size: 18pt; } .size-md { font-size: 14pt; } .size-sm { font-size: 11pt; }
+
+  /* Floor: a thin line + label, fully contained inside the circle (never a bar
+     that escapes the boundary). Width stays well under the circle diameter. */
+  .floor { position: absolute; width: 1.5in; text-align: center; }
+  .floor .line { border-top: 1.5px solid rgba(0,0,0,.75); }
+  .floor .txt { font-size: 8pt; font-weight: 600; color: var(--ink); margin-top: 2px; }
+
+  /* SVG arrows fill their absolutely-positioned box. */
+  .arrow-svg { position: absolute; }
+  .arrow-label { position: absolute; text-align: center; font-weight: 700; }
+  .arrow-caption { position: absolute; text-align: center; font-size: 8pt;
+    color: var(--muted); }
+  .annot { position: absolute; font-size: 9pt; color: var(--ink); }
+  .bottom-label { position: absolute; left: 0; right: 0; text-align: center;
+    font-size: 12pt; font-weight: 700; letter-spacing: .08em; }
+  .caption { position: absolute; text-align: center; font-size: 9pt; color: var(--muted); }
+  /* Dashed connector lines (blue), continuing the cashflow between sections. */
+  .dashed-v { position: absolute; border-left: 2px dashed var(--blue-out); }
+</style>
+</head>
+<body>
+
+<!-- =================== PAGE 1 — Monthly Cashflow =================== -->
+<div class="page">
+  <div class="dollar">$</div>
+  <div class="titles">
+    <div class="t1">Simple Automated Cashflow System (SACS)</div>
+    <div class="t2">{{ household_name }}</div>
+  </div>
+
+  <!-- Per-client inflow breakdown (matches "$8,000 - Client 1") -->
+  <div class="annot" style="top:1.85in; left:0.55in; color:var(--green-fig); font-weight:700;">
+    {{ client1_salary_cents | currency }} — {{ client1_name }}
+    {% if client2_name and client2_salary_cents %}
+    <br>{{ client2_salary_cents | currency }} — {{ client2_name }}
+    {% endif %}
+  </div>
+
+  {% set inflow = monthly_salary_cents | currency %}
+  {% set outflow = expense_budget_cents | currency %}
+
+  <!-- Inflow circle (green, top-left) -->
+  <div class="circle" style="top:2.5in; left:0.9in; width:2.4in; height:2.4in;
+       background:var(--green);">
+    <div class="c-label">INFLOW</div>
+    <div class="amount-box"><span class="figure {{ inflow | size_tier }}"
+         style="color:var(--green-fig);">{{ inflow }}</span></div>
+  </div>
+  <div class="floor" style="top:4.2in; left:1.35in;">
+    <div class="line"></div><div class="txt">{{ floor_label }}</div>
+  </div>
+
+  <!-- Outflow circle (red, top-right) -->
+  <div class="circle" style="top:2.5in; left:5.2in; width:2.4in; height:2.4in;
+       background:var(--red);">
+    <div class="c-label">OUTFLOW</div>
+    <div class="amount-box"><span class="figure {{ outflow | size_tier }}"
+         style="color:var(--red-fig);">{{ outflow }}</span></div>
+  </div>
+  <div class="floor" style="top:4.2in; left:5.65in;">
+    <div class="line"></div><div class="txt">{{ floor_label }}</div>
+  </div>
+
+  <!-- Red arrow Inflow -> Outflow: hollow outline, label inside the body -->
+  <svg class="arrow-svg" viewBox="0 0 200 90" preserveAspectRatio="none"
+       style="top:3.35in; left:3.4in; width:1.75in; height:0.7in;">
+    <polygon points="2,24 135,24 135,4 196,45 135,86 135,66 2,66"
+             fill="#fff" stroke="#e88a84" stroke-width="4"/>
+  </svg>
+  <div class="arrow-label" style="top:3.55in; left:3.35in; width:1.4in;
+       color:var(--red-fig); font-size:8.5pt;">X = {{ outflow }}/month*</div>
+  <div class="arrow-caption" style="top:3.95in; left:3.25in; width:1.95in;">
+    Automated transfer on the 28th</div>
+
+  <!-- "X = Monthly Expenses" annotation + black elbow connector pointing into Outflow -->
+  <div class="annot" style="top:1.95in; left:6.5in; width:1.9in; font-weight:600;">
+    X = Monthly Expenses</div>
+  <svg class="arrow-svg" viewBox="0 0 140 190" preserveAspectRatio="none"
+       style="top:2.0in; left:7.0in; width:1.4in; height:1.9in;">
+    <!-- Down from the annotation, then arrowhead touching the Outflow circle edge. -->
+    <polyline points="45,5 95,5 95,170 72,170" fill="none" stroke="#1a1a1a"
+              stroke-width="2"/>
+    <polygon points="72,163 72,177 60,170" fill="#1a1a1a"/>
+  </svg>
+
+  <!-- Blue elbow arrow: down from Inflow, then right into Private Reserve -->
+  <svg class="arrow-svg" viewBox="0 0 145 260" preserveAspectRatio="none"
+       style="top:4.85in; left:1.85in; width:1.45in; height:2.6in;">
+    <!-- Elbow: down from Inflow, right turn, tip touching Private Reserve edge. -->
+    <polygon points="15,5 45,5 45,220 107,220 107,215 125,235 107,255 107,250 15,250"
+             fill="#fff" stroke="#7aa4d8" stroke-width="4"/>
+  </svg>
+  <div class="arrow-label" style="top:5.55in; left:2.45in; width:1.4in;
+       color:var(--blue-fig); font-size:11pt; text-align:left;">{{ excess_cents | currency }}/mo*</div>
+
+  <!-- Private Reserve circle (blue, bottom-center) -->
+  <div class="circle" style="top:6.35in; left:3.05in; width:2.4in; height:2.4in;
+       background:var(--blue);">
+    <div class="c-label">PRIVATE<br>RESERVE</div>
+  </div>
+
+  <div class="bottom-label" style="top:8.95in;">MONTHLY CASHFLOW</div>
+  <div class="dashed-v" style="top:9.25in; left:4.245in; height:0.7in;"></div>
+</div>
+
+<!-- =================== PAGE 2 — Long Term Cashflow =================== -->
+<div class="page">
+  <div class="titles" style="top:0.7in;">
+    <div class="t1">Simple Automated Cashflow System (SACS)</div>
+  </div>
+
+  {% set fica = private_reserve_balance_cents | currency %}
+  {% set invest = investment_balance_cents | currency %}
+
+  <!-- Dashed connector from the top down to the double-headed arrow -->
+  <div class="dashed-v" style="top:1.2in; left:4.245in; height:3.15in;"></div>
+
+  <!-- FICA account (light blue, left) -->
+  <div class="circle" style="top:3.2in; left:1.0in; width:2.7in; height:2.7in;
+       background:var(--fica);">
+    <div class="c-label">FICA<br>ACCOUNT</div>
+    <div class="amount-box"><span class="figure {{ fica | size_tier }}"
+         style="color:var(--fica-fig);">{{ fica }}</span></div>
+  </div>
+  <div class="caption" style="top:6.1in; left:1.0in; width:2.7in;">{{ fica_caption }}</div>
+
+  <!-- Investment account (dark navy, right) -->
+  <div class="circle" style="top:3.2in; left:4.8in; width:2.7in; height:2.7in;
+       background:var(--invest);">
+    <div class="c-label">INVESTMENT<br>ACCOUNT</div>
+    <div class="amount-box"><span class="figure {{ invest | size_tier }}"
+         style="color:var(--invest-fig);">{{ invest }}</span></div>
+  </div>
+  <div class="caption" style="top:6.1in; left:4.8in; width:2.7in;">{{ investment_caption }}</div>
+
+  <!-- Double-headed arrow between the two accounts (solid, as in the template) -->
+  <svg class="arrow-svg" viewBox="0 0 230 90" preserveAspectRatio="none"
+       style="top:4.3in; left:3.7in; width:1.1in; height:0.5in;">
+    <polygon points="2,45 60,8 60,30 170,30 170,8 228,45 170,82 170,60 60,60 60,82"
+             fill="#4f7fc4" stroke="#4f7fc4" stroke-width="2"/>
+  </svg>
+
+  <div class="bottom-label" style="top:8.0in;">LONG TERM CASHFLOW</div>
+  <div class="caption" style="top:8.4in; left:0; right:0; color:var(--blue-fig);
+       font-style:italic;">(Magnified Private Reserve Cashflow)</div>
+</div>
+
+</body>
+</html>

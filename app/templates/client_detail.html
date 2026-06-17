@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ client.household_name }} — SACS Portal{% endblock %}
+{% block content %}
+<div class="row-actions" style="justify-content: space-between;">
+  <h1>{{ client.household_name }}</h1>
+  <div class="row-actions">
+    <a class="button secondary" href="/clients/{{ client.id }}/edit">Edit</a>
+    <a class="button primary" href="/clients/{{ client.id }}/reports/new">Generate report</a>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Household</h2>
+  <p>
+    <strong>{{ client.client1_name }}</strong>
+    {% if client.client1_dob %}<span class="muted">· DOB {{ client.client1_dob.isoformat() }}</span>{% endif %}
+    {% if client.client1_ssn_last4 %}<span class="muted">· SSN ••••{{ client.client1_ssn_last4 }}</span>{% endif %}
+  </p>
+  {% if client.client2_name %}
+  <p>
+    <strong>{{ client.client2_name }}</strong>
+    {% if client.client2_dob %}<span class="muted">· DOB {{ client.client2_dob.isoformat() }}</span>{% endif %}
+    {% if client.client2_ssn_last4 %}<span class="muted">· SSN ••••{{ client.client2_ssn_last4 }}</span>{% endif %}
+  </p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Financials</h2>
+  <table>
+    <tr><td>Monthly salary (Inflow)</td><td>{{ client.monthly_salary_cents | currency(suffix='/mo') }}</td></tr>
+    <tr><td>Monthly expense budget (Outflow)</td><td>{{ client.expense_budget_cents | currency(suffix='/mo') }}</td></tr>
+    <tr><td>Excess</td><td class="preview">{{ excess_cents | currency(suffix='/mo') }}</td></tr>
+    <tr><td>Insurance deductible total</td><td>{{ client.insurance_deductible_total_cents | currency }}</td></tr>
+    <tr><td>Private Reserve Target</td><td>{{ target_cents | currency }}</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Report history</h2>
+  {% if history %}
+  <table>
+    <thead><tr><th>Date &amp; time</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for report in history %}
+      <tr>
+        <td>
+          {%- if report.finalized_at -%}{{ report.finalized_at.strftime('%Y-%m-%d %H:%M') }} <span class="muted">UTC</span>
+          {%- elif report.report_date -%}{{ report.report_date.isoformat() }}
+          {%- else -%}<span class="muted">draft</span>{%- endif -%}
+        </td>
+        <td>{{ report.status }}</td>
+        <td>
+          {% if report.status == 'finalized' and report.pdf_path %}
+          <a href="/reports/{{ report.id }}/pdf">Download PDF</a>
+          {% else %}
+          <a href="/clients/{{ client.id }}/reports/new">Continue</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No reports yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

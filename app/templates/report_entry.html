@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}New report — {{ client.household_name }}{% endblock %}
+{% block content %}
+<h1>Generate report — {{ client.household_name }}</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<div class="card">
+  <h2>Static figures</h2>
+  <table>
+    <tr><td>Monthly salary (Inflow)</td><td>{{ client.monthly_salary_cents | currency(suffix='/mo') }}</td></tr>
+    <tr><td>Monthly expense budget (Outflow)</td><td>{{ client.expense_budget_cents | currency(suffix='/mo') }}</td></tr>
+    <tr><td>Excess (live)</td><td class="preview">{{ excess_cents | currency(suffix='/mo') }}</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Quarterly balances</h2>
+  <form action="/clients/{{ client.id }}/reports" method="post" id="report-form">
+    <div class="field-row">
+      <label>Private Reserve balance ($)
+        <input type="text" name="private_reserve_balance" id="private_reserve_balance"
+               inputmode="decimal" required
+               {% if suggested_reserve_cents is not none %}
+               placeholder="last: {{ suggested_reserve_cents | cents_input }}"
+               data-last="{{ suggested_reserve_cents | cents_input }}"
+               {% endif %}>
+      </label>
+      {% if suggested_reserve_cents is not none %}
+      <button type="button" class="secondary use-last" data-target="private_reserve_balance">
+        Use last value
+      </button>
+      {% endif %}
+    </div>
+
+    <div class="field-row">
+      <label>Investment (Schwab) balance ($)
+        <input type="text" name="investment_balance" id="investment_balance"
+               inputmode="decimal" required
+               {% if suggested_investment_cents is not none %}
+               placeholder="last: {{ suggested_investment_cents | cents_input }}"
+               data-last="{{ suggested_investment_cents | cents_input }}"
+               {% endif %}>
+      </label>
+      {% if suggested_investment_cents is not none %}
+      <button type="button" class="secondary use-last" data-target="investment_balance">
+        Use last value
+      </button>
+      {% endif %}
+    </div>
+
+    <div class="row-actions" style="margin-top: 1rem;">
+      <button type="submit" class="primary" id="finalize-btn" disabled>
+        Finalize &amp; Generate PDF
+      </button>
+      <a class="button secondary" href="/clients/{{ client.id }}">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script src="{{ url_for('static', path='use_last_value.js') }}"></script>
+{% endblock %}
